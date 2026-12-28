@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora DP | Projeto de portfólio</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #182c27;
+      --muted: #4e615a;
+      --accent: #164c3e;
+      --paper: #fff;
+      --line: #d6e1db;
+      --mint: #eaf3ed;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: #f5f8f5; }
+    [hidden] { display: none !important; }
+    a { color: var(--accent); text-underline-offset: .22em; }
+    a:focus-visible, button:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid #337c65;
+      outline-offset: 3px;
+    }
+    .wrap { width: min(68rem, calc(100% - 2rem)); margin-inline: auto; }
+    .top { background: var(--paper); border-bottom: 1px solid var(--line); }
+    .top .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .45rem 1.5rem; padding-block: .9rem; }
+    .brand { color: var(--ink); font-weight: 750; text-decoration: none; }
+    nav { display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; }
+    nav a { font-size: .9rem; }
+    .hero { padding-block: clamp(1.9rem, 5vw, 3.75rem) 1.7rem; }
+    h1, h2, h3, p { margin: 0; }
+    h1 { max-width: 18ch; font-size: clamp(2.05rem, 5.5vw, 4rem); line-height: 1.03; letter-spacing: -.055em; }
+    h2 { font-size: 1.25rem; letter-spacing: -.02em; }
+    h3 { font-size: 1.05rem; }
+    .hero p { max-width: 54ch; margin-top: .75rem; color: var(--muted); }
+    .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 1rem; align-items: start; }
+    .panel { background: var(--paper); border: 1px solid var(--line); border-radius: 1rem; overflow: hidden; }
+    .inside { padding: clamp(1rem, 3vw, 1.5rem); }
+    label { display: block; margin-block: 1.15rem .35rem; font-weight: 650; }
+    select, button { width: 100%; border-radius: .55rem; padding: .65rem .8rem; font: inherit; }
+    select { color: var(--ink); background: var(--paper); border: 1px solid #a9bdb3; }
+    button { margin-top: 1rem; border: 1px solid var(--accent); background: var(--accent); color: white; font-weight: 680; cursor: pointer; }
+    button:hover { background: #0d382d; }
+    dl { margin: .9rem 0 0; }
+    .row { display: flex; align-items: baseline; justify-content: space-between; gap: .6rem; padding: .52rem 0; border-bottom: 1px solid var(--line); }
+    dt { color: var(--muted); }
+    dd { margin: 0; text-align: right; font-variant-numeric: tabular-nums; font-weight: 650; }
+    .net { padding: 1rem 1.5rem; background: #174838; color: #fff; }
+    .net dt { color: #e4f0e8; }
+    .net dd { text-align: left; font-size: clamp(1.95rem, 4vw, 2.8rem); line-height: 1.2; letter-spacing: -.035em; }
+    .net dl { margin: .35rem 0 0; }
+    .placeholder { margin-top: .5rem; color: var(--muted); }
+    details { margin-top: .9rem; }
+    summary { cursor: pointer; font-weight: 650; color: var(--accent); width: fit-content; }
+    details p { margin-top: .55rem; color: var(--muted); }
+    .references { margin-top: 1.1rem; }
+    .references > p { margin-top: .25rem; color: var(--muted); }
+    .table { margin-top: .85rem; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: .92rem; }
+    th, td { padding: .56rem .5rem; border-bottom: 1px solid var(--line); text-align: right; }
+    th:first-child { text-align: left; }
+    thead { background: var(--mint); }
+    footer { padding-block: 1.3rem 2rem; color: var(--muted); font-size: .9rem; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+    @media (max-width: 44rem) {
+      .grid { grid-template-columns: minmax(0, 1fr); }
+      nav { gap: .4rem .8rem; }
+      th, td { padding-inline: .3rem; }
+    }
+  </style>
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <a href="#inicio" class="brand">Calculadora DP</a>
+      <nav aria-label="Seções da demonstração">
+        <a href="#simulacao">Simulação</a>
+        <a href="#resultado">Resultado</a>
+        <a href="#referencias">Tabelas</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="inicio">
+    <header class="hero">
+      <h1>Calculadora de salário líquido</h1>
+      <p>Escolha um cenário fictício, gere o demonstrativo e acompanhe como os descontos compõem o resultado.</p>
+    </header>
+
+    <div class="grid">
+      <section class="panel inside" id="simulacao" aria-labelledby="simulation-title">
+        <h2 id="simulation-title">Simulação</h2>
+        <form id="demo-form">
+          <label for="scenario">Cenário de demonstração</label>
+          <select id="scenario" aria-describedby="demo-note">
+            <option value="a">A · Salário de R$ 3.000</option>
+            <option value="b">B · Salário de R$ 5.500</option>
+            <option value="c">C · Salário de R$ 8.500</option>
+          </select>
+          <dl>
+            <div class="row"><dt>Salário bruto</dt><dd id="input-gross"></dd></div>
+            <div class="row"><dt>Dependentes</dt><dd id="input-dependents"></dd></div>
+            <div class="row"><dt>Outros descontos</dt><dd id="input-other"></dd></div>
+          </dl>
+          <button type="submit">Gerar demonstrativo</button>
+        </form>
+        <noscript><p class="placeholder">Ative o JavaScript para abrir os cenários de exemplo.</p></noscript>
+      </section>
+
+      <section class="panel" id="resultado" aria-labelledby="result-title">
+        <div class="inside">
+          <h2 id="result-title">Demonstrativo de salário</h2>
+          <p class="placeholder" id="empty-result">Gere um demonstrativo para ver o detalhamento aqui.</p>
+          <div id="breakdown" hidden>
+            <dl>
+              <div class="row"><dt>Cenário</dt><dd id="result-scenario"></dd></div>
+              <div class="row"><dt>Salário bruto</dt><dd id="result-gross"></dd></div>
+              <div class="row"><dt>Dependentes</dt><dd id="result-dependents"></dd></div>
+              <div class="row"><dt>INSS ilustrativo</dt><dd id="result-inss"></dd></div>
+              <div class="row"><dt>IRRF ilustrativo</dt><dd id="result-ir"></dd></div>
+              <div class="row"><dt>Outros descontos</dt><dd id="result-other"></dd></div>
+            </dl>
+            <details>
+              <summary>Memória da simulação</summary>
+              <p id="calculation-note"></p>
+              <p>O número de dependentes identifica o cenário. Os descontos são valores fixos de demonstração.</p>
+            </details>
+          </div>
+        </div>
+        <div class="net" id="net-panel" hidden>
+          <dl><dt>Salário líquido do exemplo</dt><dd id="result-net"></dd></dl>
+        </div>
+        <p id="result-status" class="sr-only" role="status"></p>
+      </section>
+    </div>
+
+    <section class="panel inside references" id="referencias" aria-labelledby="references-title">
+      <h2 id="references-title">Tabelas da demonstração</h2>
+      <p id="demo-note">Os cenários usam valores fictícios. Os valores abaixo servem para visualizar o fluxo do aplicativo.</p>
+      <div class="table">
+        <table>
+          <caption class="sr-only">Descontos ilustrativos por cenário</caption>
+          <thead>
+            <tr><th scope="col">Cenário</th><th scope="col">INSS</th><th scope="col">IRRF</th><th scope="col">Outros</th></tr>
+          </thead>
+          <tbody id="reference-rows"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">Demonstração de portfólio baseada no fluxo do NewCalcDp.</footer>
+
+  <script>
+    const scenarios = {
+      a: { label: 'A', gross: 3000, dependents: 0, inss: 270, ir: 0, other: 100 },
+      b: { label: 'B', gross: 5500, dependents: 1, inss: 550, ir: 275, other: 150 },
+      c: { label: 'C', gross: 8500, dependents: 2, inss: 935, ir: 850, other: 250 }
+    };
+    const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+    const element = (id) => document.getElementById(id);
+    const set = (id, value) => { element(id).textContent = value; };
+    const selector = element('scenario');
+
+    function updateInputs() {
+      const sample = scenarios[selector.value];
+      set('input-gross', brl.format(sample.gross));
+      set('input-dependents', sample.dependents);
+      set('input-other', brl.format(sample.other));
+      element('empty-result').hidden = false;
+      element('breakdown').hidden = true;
+      element('net-panel').hidden = true;
+      set('result-status', '');
+    }
+
+    function displayResult(event) {
+      event.preventDefault();
+      const { label, gross, dependents, inss, ir, other } = scenarios[selector.value];
+      const net = gross - inss - ir - other;
+      set('result-scenario', label);
+      set('result-gross', brl.format(gross));
+      set('result-dependents', dependents);
+      set('result-inss', brl.format(inss));
+      set('result-ir', brl.format(ir));
+      set('result-other', brl.format(other));
+      set('result-net', brl.format(net));
+      set('calculation-note', [gross, inss, ir, other].map((value) => brl.format(value)).join(' − ') + ' = ' + brl.format(net));
+      element('empty-result').hidden = true;
+      element('breakdown').hidden = false;
+      element('net-panel').hidden = false;
+      set('result-status', 'Cenário ' + label + '. Salário líquido de exemplo: ' + brl.format(net) + '.');
+    }
+
+    for (const { label, inss, ir, other } of Object.values(scenarios)) {
+      const row = document.createElement('tr');
+      const title = document.createElement('th');
+      title.scope = 'row';
+      title.textContent = label;
+      row.append(title);
+      for (const amount of [inss, ir, other]) {
+        const cell = document.createElement('td');
+        cell.textContent = brl.format(amount);
+        row.append(cell);
+      }
+      element('reference-rows').append(row);
+    }
+    selector.addEventListener('change', updateInputs);
+    element('demo-form').addEventListener('submit', displayResult);
+    updateInputs();
+  </script>
+</body>
+</html>
